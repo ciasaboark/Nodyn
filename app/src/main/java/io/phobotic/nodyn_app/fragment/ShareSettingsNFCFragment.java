@@ -18,6 +18,7 @@
 package io.phobotic.nodyn_app.fragment;
 
 
+import android.app.Activity;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.nfc.NdefMessage;
@@ -43,7 +44,9 @@ import io.phobotic.nodyn_app.R;
 import io.phobotic.nodyn_app.preference.SettingsPage;
 import pl.bclogic.pulsator4droid.library.PulsatorLayout;
 
-
+/**
+ * Shares exported settings over NFC on devices that still support Android Beam.
+ */
 public class ShareSettingsNFCFragment extends Fragment implements NfcAdapter.CreateNdefMessageCallback {
 
     private View rootView;
@@ -83,6 +86,10 @@ public class ShareSettingsNFCFragment extends Fragment implements NfcAdapter.Cre
         return rootView;
     }
 
+    /**
+     * Initializes the NFC share state and reports why the flow is unavailable
+     * on devices that no longer support Beam or do not have NFC enabled.
+     */
     private void init() {
         progress = rootView.findViewById(R.id.progress);
         error = rootView.findViewById(R.id.error);
@@ -105,14 +112,38 @@ public class ShareSettingsNFCFragment extends Fragment implements NfcAdapter.Cre
 
             if (!mNfcAdapter.isEnabled()) {
                 showError("Please turn on NFC in the system settings");
+            } else if (!registerBeamCallback()) {
+                showError("Android Beam is not available on this version of Android");
             } else {
-                mNfcAdapter.setNdefPushMessageCallback(this, getActivity());
                 showShare();
             }
 
         }
     }
 
+    /**
+     * Registers the legacy Beam callback through reflection because the method
+     * was removed from the current compile SDK, but older devices may still
+     * expose it at runtime.
+     */
+    private boolean registerBeamCallback() {
+        try {
+            NfcAdapter.class
+                    .getMethod(
+                            "setNdefPushMessageCallback",
+                            NfcAdapter.CreateNdefMessageCallback.class,
+                            Activity.class,
+                            Activity[].class)
+                    .invoke(mNfcAdapter, this, requireActivity(), new Activity[0]);
+            return true;
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Shows the NFC error state while hiding the active share animation.
+     */
     private void showError(String message) {
         progress.setVisibility(View.GONE);
         error.setVisibility(View.VISIBLE);
@@ -120,12 +151,18 @@ public class ShareSettingsNFCFragment extends Fragment implements NfcAdapter.Cre
         share.setVisibility(View.GONE);
     }
 
+    /**
+     * Shows the active share state once NFC transfer is ready.
+     */
     private void showShare() {
         progress.setVisibility(View.GONE);
         error.setVisibility(View.GONE);
         share.setVisibility(View.VISIBLE);
     }
 
+    /**
+     * Builds the NDEF payload that Beam sends to the receiving device.
+     */
     @Override
     public NdefMessage createNdefMessage(NfcEvent event) {
         String message = getSettingsAsJson();
@@ -135,6 +172,10 @@ public class ShareSettingsNFCFragment extends Fragment implements NfcAdapter.Cre
         return ndefMessage;
     }
 
+    /**
+     * Serializes the current shared preferences into the app's settings
+     * transfer envelope.
+     */
     private String getSettingsAsJson() {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
         Map<String, ?> allPrefs = prefs.getAll();

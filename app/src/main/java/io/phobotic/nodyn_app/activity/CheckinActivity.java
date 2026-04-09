@@ -65,13 +65,13 @@ public class CheckinActivity extends AppCompatActivity implements CheckInOutList
         if (savedInstanceState == null) {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
             boolean authorizationRequired = prefs.getBoolean(
-                    getString(R.string.pref_key_check_out_require_authorization), Boolean.parseBoolean(
-                            getString(R.string.pref_default_check_out_require_authorization)));
+                    getString(R.string.pref_key_check_in_require_authorization), Boolean.parseBoolean(
+                            getString(R.string.pref_default_check_in_require_authorization)));
 
             Fragment newFragment;
             if (authorizationRequired) {
                 Set<String> groupSet = prefs.getStringSet(getResources()
-                        .getString(R.string.pref_key_check_out_authorization_groups), new HashSet<String>());
+                        .getString(R.string.pref_key_check_in_authorization_groups), new HashSet<String>());
                 ArrayList<Integer> groupIDList = new ArrayList<>();
                 for (String s : groupSet) {
                     try {
@@ -143,15 +143,15 @@ public class CheckinActivity extends AppCompatActivity implements CheckInOutList
     private void verifyAssetCheckin(final User user) {
         View markdownView = new VerifyCheckinView(this, null);
         AlertDialog d = new MaterialAlertDialogBuilder(this, R.style.Widgets_Dialog)
-                .setTitle("Checkin Guidelines")
+                .setTitle(R.string.pref_dialog_title_check_in_guidelines)
                 .setView(markdownView)
-                .setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+                .setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         //nothing to do here
                     }
                 })
-                .setPositiveButton("I Agree", new DialogInterface.OnClickListener() {
+                .setPositiveButton(R.string.pref_dialog_action_check_in_guidelines_accept, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         loadCheckInFragment(user, true);

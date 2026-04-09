@@ -70,6 +70,13 @@ public class CheckInPreferenceFragment extends PreferenceFragmentCompat {
 
 
     private void initPreferences() {
+        initGroupSelect();
+
+        Preference allowedGroups = findPreference(getString(R.string.pref_key_check_in_authorization_groups));
+        allowedGroups.setOnPreferenceChangeListener(PreferenceListeners.groupsChangeListener);
+        PreferenceListeners.groupsChangeListener.onPreferenceChange(allowedGroups,
+                prefs.getStringSet(allowedGroups.getKey(), new HashSet<String>()));
+
         Preference verificationTextPreference = findPreference(getString(R.string.pref_key_check_in_verification_text));
         verificationTextPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
             @Override
@@ -83,7 +90,7 @@ public class CheckInPreferenceFragment extends PreferenceFragmentCompat {
                 input.setText(curVerificationText);
 
                 final AlertDialog d = new MaterialAlertDialogBuilder(getContext(), R.style.Widgets_Dialog)
-                        .setTitle("Asset Check-in Verification Text")
+                        .setTitle(R.string.pref_dialog_title_check_in_verification_text)
                         .setView(v)
                         .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                             @Override
@@ -104,8 +111,7 @@ public class CheckInPreferenceFragment extends PreferenceFragmentCompat {
                         .setNeutralButton(R.string.reset, new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
-                                String defaultText = prefs.getString(getResources()
-                                        .getString(R.string.pref_default_check_in_verification_text), null);
+                                String defaultText = getString(R.string.pref_default_check_in_verification_text);
                                 prefs.edit().putString(getString(R.string.pref_key_check_in_verification_text),
                                         defaultText).apply();
                             }
@@ -137,5 +143,25 @@ public class CheckInPreferenceFragment extends PreferenceFragmentCompat {
                 return true;
             }
         });
+    }
+
+    /**
+     * Populate the check-in authorization group picker from the current synced groups list.
+     */
+    private void initGroupSelect() {
+        List<Group> groupList = db.getGroups();
+        String[] groupNames = new String[groupList.size()];
+        String[] groupValues = new String[groupList.size()];
+
+        for (int i = 0; i < groupList.size(); i++) {
+            Group group = groupList.get(i);
+            groupNames[i] = group.getName();
+            groupValues[i] = String.valueOf(group.getId());
+        }
+
+        MultiSelectListPreference groupSelect = findPreference(
+                getString(R.string.pref_key_check_in_authorization_groups));
+        groupSelect.setEntries(groupNames);
+        groupSelect.setEntryValues(groupValues);
     }
 }

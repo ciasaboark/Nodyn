@@ -238,7 +238,9 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
-        outState.putInt("foo", 1);
+        if (currentFragment != null && currentFragment.isAdded()) {
+            getSupportFragmentManager().putFragment(outState, MAIN_FRAGMENT, currentFragment);
+        }
         super.onSaveInstanceState(outState);
     }
 
