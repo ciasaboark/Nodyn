@@ -48,6 +48,9 @@ public class SyncManager {
             case "snipe_it_4":
                 adapter = new SnipeIt4SyncAdapter();
                 break;
+            case "intellitrack_v1":
+                adapter = new DummyAdapter();
+                break;
             default:
                 adapter = new DummyAdapter();
         }

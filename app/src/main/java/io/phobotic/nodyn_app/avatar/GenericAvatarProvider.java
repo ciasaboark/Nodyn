@@ -9,9 +9,8 @@ import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
-import android.support.annotation.ColorInt;
-import android.support.v4.app.DialogFragment;
-import android.support.v7.app.AlertDialog;
+
+
 import android.text.method.LinkMovementMethod;
 import android.util.TypedValue;
 import android.view.View;
@@ -21,6 +20,8 @@ import android.widget.TextView;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.DialogFragment;
 import io.phobotic.nodyn_app.R;
 import io.phobotic.nodyn_app.database.model.User;
 import io.phobotic.nodyn_app.helper.ColorHelper;

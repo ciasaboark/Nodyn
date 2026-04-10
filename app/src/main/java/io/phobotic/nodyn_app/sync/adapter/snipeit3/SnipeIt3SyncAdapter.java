@@ -111,6 +111,7 @@ public class SnipeIt3SyncAdapter implements SyncAdapter {
     private List<String> cookies;
     private HttpURLConnection conn;
     private Gson gson = new Gson();
+    private static final String VERSION_NUMBER = "1.0.0";
 
     /**
      * Converts any fields marked with {@link HtmlEncoded} or {@link io.phobotic.nodyn_app.sync.Link}
@@ -355,6 +356,16 @@ public class SnipeIt3SyncAdapter implements SyncAdapter {
     @Override
     public String getAdapterName() {
         return "Snipe-it 3.x";
+    }
+
+    @Override
+    public String getDescription() {
+        return "A FOSS project for asset management in IT Operations.";
+    }
+
+    @Override
+    public String getVersion() {
+        return VERSION_NUMBER;
     }
 
     @Override
@@ -661,6 +672,46 @@ public class SnipeIt3SyncAdapter implements SyncAdapter {
     @Override
     public void recordAudit(@NotNull Context context, @NotNull Audit audit) {
 
+    }
+
+    @Override
+    public boolean canFetchActivity() {
+        return true;
+    }
+
+    @Override
+    public boolean canFetchAssetActivity() {
+        return true;
+    }
+
+    @Override
+    public boolean canFetchUserActivity() {
+        return true;
+    }
+
+    @Override
+    public boolean canFetchGroups() {
+        return true;
+    }
+
+    @Override
+    public boolean canFetchAssetStatus() {
+        return true;
+    }
+
+    @Override
+    public boolean canChangeAssetStatus() {
+        return true;
+    }
+
+    @Override
+    public boolean canFetchMaintenanceRecords() {
+        return true;
+    }
+
+    @Override
+    public boolean canCheckoutsOverlap() {
+        return false;
     }
 
     private List<Asset> convertShadowAssets(Context context, List<Snipeit3Asset> snipeit3Assets) {

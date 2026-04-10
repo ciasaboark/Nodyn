@@ -66,6 +66,16 @@ public class DummyAdapter implements SyncAdapter {
     }
 
     @Override
+    public String getDescription() {
+        return null;
+    }
+
+    @Override
+    public String getVersion() {
+        return null;
+    }
+
+    @Override
     public FullDataModel fetchFullModel(Context context) throws SyncException {
         return new FullDataModel()
                 .setModels(new ArrayList<Model>())
@@ -159,5 +169,45 @@ public class DummyAdapter implements SyncAdapter {
     @Override
     public void recordAudit(@NotNull Context context, @NotNull Audit audit) {
 
+    }
+
+    @Override
+    public boolean canFetchActivity() {
+        return false;
+    }
+
+    @Override
+    public boolean canFetchAssetActivity() {
+        return false;
+    }
+
+    @Override
+    public boolean canFetchUserActivity() {
+        return false;
+    }
+
+    @Override
+    public boolean canFetchGroups() {
+        return false;
+    }
+
+    @Override
+    public boolean canFetchAssetStatus() {
+        return false;
+    }
+
+    @Override
+    public boolean canChangeAssetStatus() {
+        return false;
+    }
+
+    @Override
+    public boolean canFetchMaintenanceRecords() {
+        return false;
+    }
+
+    @Override
+    public boolean canCheckoutsOverlap() {
+        return false;
     }
 }

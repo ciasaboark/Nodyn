@@ -20,8 +20,7 @@ package io.phobotic.nodyn_app.view;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.support.v4.app.FragmentActivity;
-import android.support.v4.app.FragmentManager;
+
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.CheckBox;
@@ -30,6 +29,8 @@ import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
 import io.phobotic.nodyn_app.R;
 import io.phobotic.nodyn_app.avatar.AvatarProvider;
 

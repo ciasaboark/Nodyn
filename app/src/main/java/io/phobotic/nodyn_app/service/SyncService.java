@@ -246,23 +246,58 @@ public class SyncService extends IntentService {
 
             }
 
+            private boolean isCheckoutActionSynced(Action action) {
+                boolean isSynced = false;
+                try {
+                    if (action.getDirection() == Action.Direction.CHECKOUT) {
+                        Asset actionAsset = actionDatabase.findAssetByID(action.getAssetID());
+                        Asset backendAsset = syncAdapter.getAsset(SyncService.this, actionAsset);
+
+                        if (backendAsset.getAssignedToID() == action.getUserID()) {
+                            isSynced = true;
+                        }
+                    }
+                } catch (Exception e) {
+                    FirebaseCrashlytics.getInstance().recordException(e);
+                }
+
+                return isSynced;
+            }
             @Override
             public void onActionSyncFatalError(Action action, Exception e, String message) {
-                allActionItemsSynced[0] = false;
-                Log.e(TAG, String.format("Action %s could not be synced.  A fatal error has " +
-                        "occurred.  This action will be marked as synced and will be inclued in the " +
-                        "sync exception email (if configured)", action.toString()));
-
-                //there is no point in tring to send this action later.  Go ahead and mark it as synced
-                action.setSynced(true);
-                actionDatabase.insertAction(action);
-
-                //add a record to the sync database
                 SyncedAction syncedAction = SyncedAction.fromAction(syncUUID, action);
-                syncedAction.setSyncSuccess(false);
+                //since we are using a live checkout process with a short timeout there is a possibility
+                //+ that the backend did receive the action item during the live checkout, but the
+                //+ response did not make it back before the timeout expired.  The subsequent
+                //+ attempt to process the checkout record will fail as a fatal error. If this was
+                //+ a checkout action and the backend can confirm the asset is already checked out
+                //+ to the same user we can consider it synced
+                if (isCheckoutActionSynced(action)) {
+                    Log.w(TAG, String.format("Checkout action was flagged as not synced, but " +
+                            "backend confirmed that the asset is currently checked out to the " +
+                            "same user. Assuming this was a timing issue with the live checkout: " +
+                            "%s", action.toString()));
+                    action.setSynced(true);
+                    actionDatabase.insertAction(action);
+
+                    syncedAction.setSyncSuccess(true);
+                } else {
+                    allActionItemsSynced[0] = false;
+                    Log.e(TAG, String.format("Action %s could not be synced.  A fatal error has " +
+                            "occurred.  This action will be marked as synced and will be inclued in the " +
+                            "sync exception email (if configured)", action.toString()));
+
+                    //there is no point in trying to send this action later.  Go ahead and mark it as synced
+                    action.setSynced(true);
+                    actionDatabase.insertAction(action);
+
+                    syncedAction.setSyncSuccess(false);
+                }
                 syncedAction.setWillRetrySync(false);
                 syncedAction.setExceptionType(e.getClass().getSimpleName());
                 syncedAction.setExceptionMessage(e.getMessage());
+
+                //add a record to the sync database
                 syncDatabase.syncedActionDao().insert(syncedAction);
             }
 

@@ -62,6 +62,7 @@ public class StatisticsEmailService extends IntentService {
 
     @Override
     protected void onHandleIntent(@Nullable Intent intent) {
+        Log.i(TAG, "Statistics email service starting");
         final Context context = this;
         Bundle bundle = intent.getExtras();
         String type = null;
@@ -86,7 +87,7 @@ public class StatisticsEmailService extends IntentService {
             subject = String.format("Nodyn Weekly Statistics from %s to %s",
                     df.format(new Date(from)),
                     df.format(new Date(to)));
-        } else if (TYPE_WEEKLY.equals(type)) {
+        } else if (TYPE_MONTHLY.equals(type)) {
             builder = new MonthlyStatisticsEmailBuilder();
             DateFormat df = new SimpleDateFormat("mmm - yyyy");
             calendar.add(Calendar.DAY_OF_YEAR, -1);

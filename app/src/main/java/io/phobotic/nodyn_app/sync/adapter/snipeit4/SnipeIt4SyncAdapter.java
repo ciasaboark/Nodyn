@@ -131,7 +131,7 @@ public class SnipeIt4SyncAdapter implements SyncAdapter {
     private static final int MAX_TRY_COUNT = 3;
 
     //the maximum number of records to pull while downloading the model data
-    private static final int MAX_RECORD_DOWNLOAD = 50;
+    private static final int MAX_RECORD_DOWNLOAD = 150;
     private static final int PROGRESS_USERS = 20;
     private static final int PROGRESS_ASSETS = 10;
     private static final int PROGRESS_MODELS = 30;
@@ -141,6 +141,7 @@ public class SnipeIt4SyncAdapter implements SyncAdapter {
     private static final int PROGRESS_MANUFACTURERS = 70;
     private static final int PROGRESS_COMPANIES = 80;
     private static final int PROGRESS_DB_UPDATE = 90;
+    private static final String VERSION_NUMBER = "1.0.0";
     private Gson gson = new Gson();
     private HttpURLConnection conn;
 
@@ -615,6 +616,16 @@ public class SnipeIt4SyncAdapter implements SyncAdapter {
     @Override
     public String getAdapterName() {
         return "Snipe-it 4.x";
+    }
+
+    @Override
+    public String getDescription() {
+        return "A FOSS project for asset management in IT Operations (API v1).";
+    }
+
+    @Override
+    public String getVersion() {
+        return VERSION_NUMBER;
     }
 
     @Override
@@ -1115,6 +1126,46 @@ public class SnipeIt4SyncAdapter implements SyncAdapter {
         } catch (Exception e) {
             Log.e(TAG, String.format("Unable to record audit record: %s", e.getMessage()));
         }
+    }
+
+    @Override
+    public boolean canFetchActivity() {
+        return false;
+    }
+
+    @Override
+    public boolean canFetchAssetActivity() {
+        return false;
+    }
+
+    @Override
+    public boolean canFetchUserActivity() {
+        return false;
+    }
+
+    @Override
+    public boolean canFetchGroups() {
+        return false;
+    }
+
+    @Override
+    public boolean canFetchAssetStatus() {
+        return false;
+    }
+
+    @Override
+    public boolean canChangeAssetStatus() {
+        return false;
+    }
+
+    @Override
+    public boolean canFetchMaintenanceRecords() {
+        return false;
+    }
+
+    @Override
+    public boolean canCheckoutsOverlap() {
+        return false;
     }
 
     private void tryRecordAssetAudit(@NotNull Context context, @NotNull Database db,

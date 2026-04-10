@@ -38,7 +38,24 @@ import io.phobotic.nodyn_app.sync.ActionSyncListener;
  */
 
 public interface SyncAdapter {
+    /**
+     * Retuns the human readable name of the adapter
+     * @return
+     */
     String getAdapterName();
+
+    /**
+     * Returns a short (one sentance) string describing the adapter.  If additional details are
+     * needed they should be included in the SyncAdapters configuration dialog fragment
+     * @return
+     */
+    String getDescription();
+
+    /**
+     * Returns the version number for this sync adapter
+     * @return
+     */
+    String getVersion();
 
     FullDataModel fetchFullModel(Context context) throws SyncException;
 
@@ -144,4 +161,62 @@ public interface SyncAdapter {
      * @param audit
      */
     void recordAudit(@NotNull Context context, @NotNull Audit audit);
+
+
+
+    /*
+    * ADAPTER CAPABILITIES
+    * The adapter should return true/false for each of the capabilities.
+    * These will be used to determine which parts of the UI should be exposed
+    *
+    */
+
+    /**
+     * Can the adapter return overall checkin/checkout activity for all users/assets?
+     * @return
+     */
+    boolean canFetchActivity();
+
+    /**
+     * Can the adapter return checkin/checkout activity for any specific Asset
+     * @return
+     */
+    boolean canFetchAssetActivity();
+
+    /**
+     * Can the adapter return checkin/checkout activity for a specific User?
+     * @return
+     */
+    boolean canFetchUserActivity();
+
+
+    /**
+     * Does the backend allow grouping the Users into Groups and can that be pulled?
+     */
+    boolean canFetchGroups();
+
+    /**
+     * Does the backend allow to tag assets with a status?
+     * @return
+     */
+    boolean canFetchAssetStatus();
+
+    /**
+     * Does the backend allow the asset status to be changed.
+     */
+    boolean canChangeAssetStatus();
+
+    /**
+     * Does the backend support fetching maintenance records for Assets?
+     * @return
+     */
+    boolean canFetchMaintenanceRecords();
+
+    /**
+     * Does the backend support checking out an asset while the asset is currently checked out?
+     * If false the asset will be checked in first
+     * @return
+     */
+    boolean canCheckoutsOverlap();
+
 }

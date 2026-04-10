@@ -19,7 +19,7 @@ package io.phobotic.nodyn_app.avatar;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.support.v4.app.DialogFragment;
+
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -28,6 +28,7 @@ import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
+import androidx.fragment.app.DialogFragment;
 import io.phobotic.nodyn_app.R;
 import io.phobotic.nodyn_app.database.model.User;
 
